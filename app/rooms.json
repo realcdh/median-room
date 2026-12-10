@@ -1,0 +1,6 @@
+[
+  { "room_id": "tutor-math-hs", "title": "고등 수학 과외 시급 · High-school math tutoring, per hour", "unit": "KRW/h", "min": 10000, "max": 150000, "k": 10, "bucket": 5000, "step": 3 },
+  { "room_id": "intern-pay", "title": "인턴 월급(세전) · Internship pay before tax, per month", "unit": "만원/월", "min": 50, "max": 500, "k": 10, "bucket": 10, "step": 3 },
+  { "room_id": "studio-rent-seoul", "title": "서울 원룸 월세 · Seoul studio rent, per month", "unit": "만원/월", "min": 20, "max": 200, "k": 10, "bucket": 5, "step": 3 },
+  { "room_id": "freelance-dev-day", "title": "Freelance developer day rate", "unit": "USD/day", "min": 50, "max": 2000, "k": 10, "bucket": 50, "step": 3 }
+]

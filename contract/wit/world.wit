@@ -1,0 +1,30 @@
+// Host packages vendored from Terminal-3/agent-vault-starter (Trinity release
+// testnet-v1.0.12): host:interfaces@2.4.0 and host:tenant@2.0.0.
+package z:median-room@0.1.0;
+
+// tenant-base only: no http import, so no entry can leave the enclave through
+// this contract — the host refuses to load a contract that imports more.
+world median-room {
+  import host:tenant/tenant-context@2.0.0;
+  import host:interfaces/logging@2.4.0;
+  import host:interfaces/kv-store@2.4.0;
+
+  export contracts;
+}
+
+interface contracts {
+  record generic-input {
+    input:        option<list<u8>>,
+    user-profile: option<list<u8>>,
+    context:      option<list<u8>>,
+  }
+
+  // Open a room: topic, unit, value range, k, bucket width, refresh step.
+  create-room: func(req: generic-input) -> result<list<u8>, string>;
+  // Enter (or replace) the caller's one number in a room.
+  submit:      func(req: generic-input) -> result<list<u8>, string>;
+  // Bucketed median and quartiles, only for callers who entered, only at n >= k.
+  stats:       func(req: generic-input) -> result<list<u8>, string>;
+  // Delete the caller's own entry.
+  leave:       func(req: generic-input) -> result<list<u8>, string>;
+}

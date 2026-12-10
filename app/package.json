@@ -1,0 +1,19 @@
+{
+  "name": "median-room",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Median Room: everyone enters one private number, only bucketed quartiles leave the Terminal 3 enclave",
+  "license": "MIT",
+  "scripts": {
+    "local": "MODE=local node server.mjs",
+    "live": "MODE=t3 node server.mjs",
+    "setup": "node scripts/t3-setup.mjs",
+    "dids": "node scripts/dids.mjs",
+    "smoke": "node scripts/smoke-local.mjs"
+  },
+  "dependencies": {
+    "@terminal3/t3n-sdk": "^5.46.0"
+  },
+  "engines": { "node": ">=20" }
+}

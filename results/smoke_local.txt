@@ -1,0 +1,18 @@
+PASS  n=1: refused below k
+PASS  n=2: refused below k
+PASS  n=3: refused below k
+PASS  n=4: refused below k
+PASS  n=5: refused below k
+PASS  n=6: refused below k
+PASS  n=7: refused below k
+PASS  n=8: refused below k
+PASS  n=9: refused below k
+PASS  n=10: first result, fresh
+PASS  n=11: snapshot reused
+PASS  n=12: snapshot reused
+PASS  n=13: refreshed after 3 new entries
+PASS  stats refused to someone who has not entered
+PASS  out-of-range value refused without echoing it
+PASS  no exact entry in 26 responses
+
+16 passed, 0 failed

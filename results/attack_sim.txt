@@ -1,0 +1,19 @@
+Part A — planted room, 20000 trials (target error of the attacker's estimate)
+
+| arm | mean abs error | exact hit | within 5 % |
+|---|---|---|---|
+| baseline: guess 30,000 without reading | 28.9 % | 3.8 % | 11.6 % |
+| A0 exact, no k gate | 0.0 % | 100.0 % | 100.0 % |
+| A1 exact, k = 5, 4 sybils | 0.0 % | 100.0 % | 100.0 % |
+| A2 k = 5 + 5,000 buckets, 4 sybils | 4.6 % | 0.0 % | 62.1 % |
+| A3 k = 10 + buckets, sybil cap 5 | 24.0 % | 0.0 % | 17.0 % |
+
+Part B — honest room of 10–40, attacker guesses the target's side of the old median, 20000 trials
+
+| arm | side guessed right | reads with no change |
+|---|---|---|
+| B1 exact, step 1 | 67.0 % | 67.1 % |
+| B2 5,000 buckets, step 1 | 55.7 % | 88.4 % |
+| B3 5,000 buckets, step 3 | 56.8 % | 82.9 % |
+
+baseline: coin flip 50.0 %
