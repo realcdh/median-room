@@ -2,8 +2,8 @@
 // testnet-v1.0.12): host:interfaces@2.4.0 and host:tenant@2.0.0.
 package z:median-room@0.1.0;
 
-// tenant-base only: no http import, so no entry can leave the enclave through
-// this contract — the host refuses to load a contract that imports more.
+// tenant-base only: no http import, so this contract has no way to send an
+// entry anywhere (importing http would link it into the tenant-http world).
 world median-room {
   import host:tenant/tenant-context@2.0.0;
   import host:interfaces/logging@2.4.0;

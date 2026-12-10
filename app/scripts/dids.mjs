@@ -16,7 +16,8 @@ const { t3n, contractName, tenantDid } = await ownerSession();
 const rows = [];
 let before_seq;
 for (;;) {
-  const page = await t3n.getActivityLog({ from_ms: FROM, contract: contractName, limit: 1000, ...(before_seq ? { before_seq } : {}) });
+  // has_custom: only calls the room contract labelled (it labels every success; denied/error rows carry none).
+  const page = await t3n.getActivityLog({ from_ms: FROM, has_custom: true, limit: 1000, ...(before_seq ? { before_seq } : {}) });
   rows.push(...page.entries);
   if (page.next_seq == null) break;
   before_seq = page.next_seq;
@@ -25,10 +26,11 @@ for (;;) {
 const byDid = new Map();
 const byFn = new Map();
 for (const e of rows) {
-  if (e.actor === tenantDid) continue; // owner setup calls are not users
+  if (e.contract !== contractName || e.actor === tenantDid) continue; // other contracts, owner setup calls
   const d = byDid.get(e.actor) || { calls: 0, ok: 0, first: e.timestamp_ms, last: e.timestamp_ms };
   d.calls += 1;
   if (e.outcome === "success") d.ok += 1;
+  if (e.custom?.room_op === "submit") d.entered = true;
   d.first = Math.min(d.first, e.timestamp_ms);
   d.last = Math.max(d.last, e.timestamp_ms);
   byDid.set(e.actor, d);
@@ -44,7 +46,8 @@ const md = [
   ``,
   `| measure | value |`,
   `|---|---|`,
-  `| unique participant DIDs | ${byDid.size} |`,
+  `| unique participant DIDs with a call | ${byDid.size} |`,
+  `| of those, DIDs that entered a number | ${[...byDid.values()].filter((d) => d.entered).length} |`,
   `| contract calls | ${[...byDid.values()].reduce((a, d) => a + d.calls, 0)} |`,
   ...[...byFn].map(([f, n]) => `| calls: ${f} | ${n} |`),
   ``,

@@ -20,6 +20,7 @@ pub fn stats_reply(cfg: &RoomConfig, snap: &Snapshot, mine: i64, fresh: bool) ->
         json!([lo, hi])
     };
     json!({
+        "status": "open",
         "room_id": cfg.room_id,
         "title": cfg.title,
         "unit": cfg.unit,
@@ -33,6 +34,17 @@ pub fn stats_reply(cfg: &RoomConfig, snap: &Snapshot, mine: i64, fresh: bool) ->
         "next_refresh_at": snap.n + cfg.step,
         "custom": { "room_op": "stats", "fresh": if fresh { "true" } else { "false" } },
     })
+}
+
+/// `stats` before the room opens: an answer, not an error, so the browser can
+/// show "waiting n of k" whatever the transport does to error text.
+pub fn waiting_reply(have: u32, need: u32) -> Value {
+    json!({ "status": "waiting", "have": have, "need": need, "custom": { "room_op": "stats", "fresh": "false" } })
+}
+
+/// `stats` from someone with no entry in the room yet.
+pub fn not_entered_reply() -> Value {
+    json!({ "status": "not_entered", "custom": { "room_op": "stats", "fresh": "false" } })
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -71,6 +83,16 @@ mod guest {
         .map_err(|e| e.to_string())
     }
 
+    fn gate(owner_only: bool) -> Result<(), String> {
+        logic::gate(
+            owner_only,
+            tenant_context::calling_user_did().as_deref(),
+            tenant_context::authenticated_did().as_deref(),
+            &tenant_context::tenant_did(),
+        )
+        .map_err(|e| e.to_string())
+    }
+
     fn load_room(room_id: &str) -> Result<RoomConfig, String> {
         let bytes = kv_store::get(&map(logic::ROOMS_MAP_TAIL), room_id.as_bytes())?
             .ok_or_else(|| RoomError::NoRoom.to_string())?;
@@ -87,7 +109,7 @@ mod guest {
 
     impl Guest for Component {
         fn create_room(req: GenericInput) -> Result<Vec<u8>, String> {
-            caller()?;
+            gate(true)?;
             let cfg = logic::parse_room(input(&req)?).map_err(|e| e.to_string())?;
             let rooms = map(logic::ROOMS_MAP_TAIL);
             if kv_store::get(&rooms, cfg.room_id.as_bytes())?.is_some() {
@@ -100,6 +122,7 @@ mod guest {
         }
 
         fn submit(req: GenericInput) -> Result<Vec<u8>, String> {
+            gate(false)?;
             let did = caller()?;
             let (room_id, value) = logic::parse_submit(input(&req)?).map_err(|e| e.to_string())?;
             let cfg = load_room(&room_id)?;
@@ -120,12 +143,14 @@ mod guest {
         }
 
         fn stats(req: GenericInput) -> Result<Vec<u8>, String> {
+            gate(false)?;
             let did = caller()?;
             let room_id = logic::parse_room_ref(input(&req)?).map_err(|e| e.to_string())?;
             let cfg = load_room(&room_id)?;
             let entries = map(logic::ENTRIES_MAP_TAIL);
-            let mine_bytes = kv_store::get(&entries, &logic::entry_key(&room_id, &did))?
-                .ok_or_else(|| RoomError::NotEntered.to_string())?;
+            let Some(mine_bytes) = kv_store::get(&entries, &logic::entry_key(&room_id, &did))? else {
+                return reply(super::not_entered_reply());
+            };
             let mine = logic::decode_value(&mine_bytes).map_err(|e| e.to_string())?;
 
             let snaps = map(logic::SNAPS_MAP_TAIL);
@@ -135,7 +160,7 @@ mod guest {
             };
             let n_now = count(&room_id)?;
             let (snap, fresh) = match logic::decide(n_now, prev.as_ref(), &cfg) {
-                Refresh::Refuse { have, need } => return Err(RoomError::TooFew { have, need }.to_string()),
+                Refresh::Refuse { have, need } => return reply(super::waiting_reply(have, need)),
                 Refresh::Reuse => (prev.expect("reuse implies a snapshot"), false),
                 Refresh::Recompute => {
                     let (start, end) = logic::room_range(&room_id);
@@ -155,6 +180,7 @@ mod guest {
         }
 
         fn leave(req: GenericInput) -> Result<Vec<u8>, String> {
+            gate(false)?;
             let did = caller()?;
             let room_id = logic::parse_room_ref(input(&req)?).map_err(|e| e.to_string())?;
             let deleted = kv_store::delete(&map(logic::ENTRIES_MAP_TAIL), &logic::entry_key(&room_id, &did))?;

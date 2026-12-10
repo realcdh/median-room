@@ -108,3 +108,20 @@ fn value_roundtrip() {
     }
     assert_eq!(decode_value(&[1, 2, 3]), Err(RoomError::CorruptState));
 }
+
+#[test]
+fn gate_lets_only_delegated_participants_and_the_owner_in() {
+    let owner: &[u8] = b"owner-did-20-bytes!!";
+    let agent: &[u8] = b"agent-did-20-bytes!!";
+    // participant agent acting on behalf of the owner: allowed for room calls, not for create-room
+    assert!(gate(false, Some(owner), Some(agent), owner).is_ok());
+    assert!(gate(true, Some(owner), Some(agent), owner).is_err());
+    // participant agent calling for itself: refused everywhere
+    assert!(gate(false, Some(agent), Some(agent), owner).is_err());
+    assert!(gate(true, Some(agent), Some(agent), owner).is_err());
+    // owner's own call: may open rooms, may not submit as a participant
+    assert!(gate(true, Some(owner), Some(owner), owner).is_ok());
+    assert!(gate(false, Some(owner), Some(owner), owner).is_err());
+    // no session: refused
+    assert!(gate(false, None, None, owner).is_err());
+}

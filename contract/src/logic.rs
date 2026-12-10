@@ -49,6 +49,7 @@ pub enum RoomError {
     OutOfRange,
     RoomFull,
     CorruptState,
+    NotAllowed,
 }
 
 impl fmt::Display for RoomError {
@@ -63,6 +64,7 @@ impl fmt::Display for RoomError {
             RoomError::OutOfRange => write!(f, "value outside the room's range"),
             RoomError::RoomFull => write!(f, "room is full"),
             RoomError::CorruptState => write!(f, "stored state unreadable"),
+            RoomError::NotAllowed => write!(f, "not allowed for this caller"),
         }
     }
 }
@@ -239,4 +241,15 @@ pub fn position(mine: i64, s: &Snapshot, cfg: &RoomConfig) -> &'static str {
 /// `[low, high)` of the bucket that starts at `floor`.
 pub fn bucket_span(floor: i64, cfg: &RoomConfig) -> (i64, i64) {
     (floor, (floor + cfg.bucket).min(cfg.max + 1))
+}
+
+/// Who may call what. Participants reach the room only through the delegated
+/// path the server sets up (their own agent acting on behalf of the room owner,
+/// `pii_did` = owner); a participant agent's self call is refused. Opening a
+/// room is the owner's own, undelegated call.
+pub fn gate(owner_only: bool, calling: Option<&[u8]>, authenticated: Option<&[u8]>, tenant: &[u8]) -> Result<(), RoomError> {
+    let for_owner = calling == Some(tenant);
+    let delegated = matches!((calling, authenticated), (Some(c), Some(a)) if c != a);
+    let ok = if owner_only { for_owner && !delegated } else { for_owner && delegated };
+    if ok { Ok(()) } else { Err(RoomError::NotAllowed) }
 }

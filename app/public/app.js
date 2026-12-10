@@ -11,8 +11,10 @@ async function api(path, payload) {
 }
 
 // One identity per browser. In live mode the key is an agent API key that only this browser keeps.
+// It is created at the first submit, so looking at a room costs nothing and mints no DID.
+const saved = () => JSON.parse(localStorage.getItem("median-room-id") || "null");
 async function me() {
-  let id = JSON.parse(localStorage.getItem("median-room-id") || "null");
+  let id = saved();
   if (!id) {
     id = await api("/api/join", {});
     localStorage.setItem("median-room-id", JSON.stringify(id));
@@ -33,7 +35,8 @@ async function call(op, room_id, value) {
       // Browser → T3 node with this browser's own agent key; our server never sees the value.
       return await client.invoke({ baseUrl: DIRECT.baseUrl, apiKey: id.key, request: { ...DIRECT, function_name: op, input, baseUrl: undefined } });
     } catch (e) {
-      if (!(e instanceof TypeError)) throw e; // a contract refusal is a real answer
+      // Only a transport failure (network/CORS: InvokeError without an HTTP status) falls back.
+      if (!(e instanceof TypeError || (e.name === "InvokeError" && e.status === undefined))) throw e;
       relayed = true; // network/CORS: fall back to the server relay and say so
       $("mode").textContent += " · relayed";
     }
@@ -66,18 +69,26 @@ async function openRoom(id) {
   $("share-link").textContent = `${location.origin}/?room=${id}`;
   $("share").classList.remove("hidden");
   history.replaceState(null, "", `/?room=${id}`);
-  await refresh(false);
+  await refresh().catch((e) => {
+    $("result").innerHTML = `<div class="err">${e.message}</div>`;
+    $("result").classList.remove("hidden");
+  });
 }
 
 function span([lo, hi]) {
   return `${fmt(lo)}–${fmt(hi)}`;
 }
 
-async function refresh(afterSubmit) {
+async function refresh() {
   const box = $("result");
-  try {
-    const s = await call("stats", current.room_id);
-    box.innerHTML = `
+  if (!saved()) return box.classList.add("hidden"); // not in any room yet: nothing to ask
+  const s = await call("stats", current.room_id);
+  if (s.status === "not_entered") return box.classList.add("hidden");
+  if (s.status === "waiting") {
+    box.innerHTML = `<div class="wait">Waiting: ${s.have} of ${s.need} people are in. Share the link below.</div>`;
+    return box.classList.remove("hidden");
+  }
+  box.innerHTML = `
       <div class="n">${s.n} people in this result${s.fresh ? "" : ` · updates at ${s.next_refresh_at}`}</div>
       <div class="bars">
         <div><span>lower quarter</span><b>${span(s.q1)}</b></div>
@@ -86,17 +97,7 @@ async function refresh(afterSubmit) {
       </div>
       <div class="you">You are <b>${s.you}</b>.</div>
       <div class="unit">${s.unit}</div>`;
-    box.classList.remove("hidden");
-  } catch (e) {
-    const m = String(e.message);
-    if (m.includes("enter your own number")) {
-      box.classList.add("hidden");
-    } else {
-      box.innerHTML = `<div class="wait">${m.replace(/room has (\d+) of (\d+).*/, "Waiting: $1 of $2 people are in. Share the link below.")}</div>`;
-      box.classList.remove("hidden");
-    }
-    if (afterSubmit && !m.includes("room has")) throw e;
-  }
+  box.classList.remove("hidden");
 }
 
 $("entry").onsubmit = async (ev) => {
@@ -105,7 +106,7 @@ $("entry").onsubmit = async (ev) => {
   try {
     await call("submit", current.room_id, $("value").value);
     $("value").value = "";
-    await refresh(true);
+    await refresh();
   } catch (e) {
     $("result").innerHTML = `<div class="err">${e.message}</div>`;
     $("result").classList.remove("hidden");

@@ -1,0 +1,25 @@
+cargo build --release --lib --target wasm32-wasip2  (rustc 1.100.1 (20ddd0171 2026-11-25))
+file: median_room.wasm
+bytes: 203164
+sha256: 1a99617b324a2c8c90bd62d86ae821503b966afc12f78aa100c0eaa62f80529a
+
+component imports (strings in the binary):
+host:interfaces/kv-store@2.4.0
+host:interfaces/logging@2.4.0
+host:tenant/tenant-context@2.0.0
+wasi:cli/environment@0.2.12
+wasi:cli/exit@0.2.12
+wasi:cli/stderr@0.2.12
+wasi:cli/stdin@0.2.12
+wasi:cli/stdout@0.2.12
+wasi:cli/terminal-input@0.2.12
+wasi:cli/terminal-output@0.2.12
+wasi:cli/terminal-stderr@0.2.12
+wasi:cli/terminal-stdin@0.2.12
+wasi:cli/terminal-stdout@0.2.12
+wasi:clocks/wall-clock@0.2.12
+wasi:io/error@0.2.12
+wasi:io/poll@0.2.12
+wasi:io/streams@0.2.12
+
+wasi:http imports: 0 (same wasi:cli/clocks/io set as Terminal 3's agent-vault-starter build)

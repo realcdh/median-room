@@ -1,11 +1,13 @@
+running 11 tests
 test caller_rules ... ok
-test range_and_errors_hide_values ... ok
-test refuses_below_k ... ok
 test position_against_snapshot ... ok
 test quartiles_are_bucket_floors ... ok
+test range_and_errors_hide_values ... ok
+test refuses_below_k ... ok
+test gate_lets_only_delegated_participants_and_the_owner_in ... ok
 test one_entry_per_did_and_key_layout ... ok
 test rejects_bad_rooms ... ok
-test value_roundtrip ... ok
-test reuses_snapshot_until_step_new_entries ... ok
 test reply_never_contains_an_exact_entry ... ok
-test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test reuses_snapshot_until_step_new_entries ... ok
+test value_roundtrip ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

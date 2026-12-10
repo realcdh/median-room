@@ -96,7 +96,10 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { mode: MODE, rooms, direct });
     }
     if (req.method === "POST" && url.pathname === "/api/join") {
-      if (!allowJoin(req.socket.remoteAddress)) return send(res, 429, { error: "too many joins from this address" });
+      // Behind a PaaS proxy every visitor shares the proxy's address; TRUST_PROXY=1 reads the
+      // client address the platform sets (first X-Forwarded-For hop / Fly-Client-IP) instead.
+      const fwd = process.env.TRUST_PROXY ? (req.headers["fly-client-ip"] || String(req.headers["x-forwarded-for"] || "").split(",")[0].trim()) : "";
+      if (!allowJoin(fwd || req.socket.remoteAddress)) return send(res, 429, { error: "too many joins from this address" });
       if (MODE === "local") return send(res, 200, { did: `did:local:${randomBytes(10).toString("hex")}`, key: null });
       const p = await t3.mintParticipant();
       return send(res, 200, { did: p.did, key: p.apiKey });

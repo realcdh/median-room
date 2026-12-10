@@ -97,7 +97,7 @@ fn main() {
     println!("Part A — planted room, {trials} trials (target error of the attacker's estimate)\n");
     println!("| arm | mean abs error | exact hit | within 5 % |");
     println!("|---|---|---|---|");
-    let (mut base, mut a0, mut a1, mut a2, mut a3) = (Tally::new(), Tally::new(), Tally::new(), Tally::new(), Tally::new());
+    let (mut base, mut a0, mut a1, mut a2, mut a3, mut a4) = (Tally::new(), Tally::new(), Tally::new(), Tally::new(), Tally::new(), Tally::new());
     let c5 = cfg(5, 5000, 3);
     let c10 = cfg(10, 5000, 3);
     for _ in 0..trials {
@@ -117,12 +117,17 @@ fn main() {
         }
         let s = compute(&room3, &c10);
         a3.add(t, (s.median + c10.bucket / 2) as f64);
+        // A4: k = 10 when the attacker gets 9 sybils in (4 low, 5 high) and no one else joins.
+        let room4 = [10000, 10000, 10000, 10000, t, 100000, 100000, 100000, 100000, 100000];
+        let s = compute(&room4, &c10);
+        a4.add(t, (s.median + c10.bucket / 2) as f64);
     }
     base.report("baseline: guess 30,000 without reading");
     a0.report("A0 exact, no k gate");
     a1.report("A1 exact, k = 5, 4 sybils");
     a2.report("A2 k = 5 + 5,000 buckets, 4 sybils");
     a3.report("A3 k = 10 + buckets, sybil cap 5");
+    a4.report("A4 k = 10 + buckets, 9 sybils, no honest entries");
 
     println!("\nPart B — honest room of 10–40, attacker guesses the target's side of the old median, {trials} trials\n");
     println!("| arm | side guessed right | reads with no change |");

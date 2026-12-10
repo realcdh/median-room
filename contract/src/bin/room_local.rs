@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 use std::io::Read;
 
 use median_room::logic::{self, Refresh, RoomConfig, RoomError, Snapshot};
-use median_room::stats_reply;
+use median_room::{not_entered_reply, stats_reply, waiting_reply};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -58,10 +58,10 @@ fn run(state: &mut State, req: Request) -> Result<Value, RoomError> {
             let room_id = logic::parse_room_ref(&input)?;
             let cfg = state.rooms.get(&room_id).ok_or(RoomError::NoRoom)?.clone();
             let room = state.entries.get(&room_id).cloned().unwrap_or_default();
-            let mine = *room.get(&req.did).ok_or(RoomError::NotEntered)?;
+            let Some(&mine) = room.get(&req.did) else { return Ok(not_entered_reply()) };
             let prev = state.snaps.get(&room_id).cloned();
             let (snap, fresh) = match logic::decide(room.len() as u32, prev.as_ref(), &cfg) {
-                Refresh::Refuse { have, need } => return Err(RoomError::TooFew { have, need }),
+                Refresh::Refuse { have, need } => return Ok(waiting_reply(have, need)),
                 Refresh::Reuse => (prev.expect("reuse implies a snapshot"), false),
                 Refresh::Recompute => {
                     let values: Vec<i64> = room.values().copied().collect();

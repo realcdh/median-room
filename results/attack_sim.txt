@@ -7,6 +7,7 @@ Part A — planted room, 20000 trials (target error of the attacker's estimate)
 | A1 exact, k = 5, 4 sybils | 0.0 % | 100.0 % | 100.0 % |
 | A2 k = 5 + 5,000 buckets, 4 sybils | 4.6 % | 0.0 % | 62.1 % |
 | A3 k = 10 + buckets, sybil cap 5 | 24.0 % | 0.0 % | 17.0 % |
+| A4 k = 10 + buckets, 9 sybils, no honest entries | 4.6 % | 0.0 % | 62.1 % |
 
 Part B — honest room of 10–40, attacker guesses the target's side of the old median, 20000 trials
 
