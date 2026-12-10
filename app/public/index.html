@@ -17,8 +17,8 @@
       <h1>Where does your number sit?</h1>
       <p>Enter one number you would never post in a group chat — a tutoring rate, an internship stipend, your rent.
         Once enough people are in, you see the room's middle and its quarters, and where you fall.
-        Nobody sees your number: not the person who opened the room, not us, not an AI.</p>
-      <p class="ko">과외 시급, 인턴 월급, 월세처럼 단톡방에 올리기 싫은 숫자 하나. 여럿이 모이면 중앙값과 사분위, 내 위치만 보입니다. 개별 숫자는 누구도 볼 수 없습니다.</p>
+        Other people never see your number, and neither does this site's web server.</p>
+      <p class="ko">과외 시급, 인턴 월급, 월세처럼 단톡방에 올리기 싫은 숫자 하나. 여럿이 모이면 중앙값과 사분위, 내 위치만 보입니다. 다른 사람도, 이 사이트의 웹 서버도 개별 숫자를 받지 않습니다.</p>
     </section>
 
     <section id="rooms" class="rooms"></section>
@@ -45,10 +45,11 @@
     <section class="how">
       <h3>How it stays private</h3>
       <ol>
-        <li>Your browser gets its own agent identity on the Terminal 3 network (a <code>did:t3n</code>).</li>
-        <li>Your number goes into a sealed map that only the room contract can read, inside a hardware enclave.</li>
+        <li>When you first enter a number, your browser gets its own agent identity on the Terminal 3 network (a <code>did:t3n</code>) and calls the network with it directly.</li>
+        <li>Your number goes into a private map that only the room contract reads, inside a hardware enclave. The contract cannot reach the internet.</li>
         <li>The contract answers only when at least <b>k</b> people are in, only to people who entered, and only in buckets.</li>
         <li>A published result is reused until several new people join, so two reads around one join do not single anyone out.</li>
+        <li>The account that owns the contract is the one exception the platform documents; the <a href="https://github.com/realcdh/median-room#limits">README</a> says what that means.</li>
       </ol>
     </section>
   </main>
