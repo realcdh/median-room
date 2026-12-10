@@ -1,7 +1,5 @@
 contract/target/
 app/node_modules/
 app/.local-state.json
-app/traction.csv
-app/traction.md
 .env
 *.key

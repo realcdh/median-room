@@ -16,7 +16,7 @@ T3N gives us a storage map that only one contract can read. The contract itself 
 
 - **One participant = one DID.** When someone joins, the server's organisation creates an agent for them (`createAgent`), funds it with 2 credits from the owner's balance (`fundAgent`), and grants it `submit`, `stats` and `leave` on the room contract, nothing more (`updateMemberDelegation`). The agent's API key goes to that participant's browser and is not stored on our side.
 - **Every call is that participant's call.** In live mode the browser sends the request straight to the T3 node with its own agent key (`@terminal3/t3n-client`). Credits get charged to the participant's agent DID, and the call shows up in the organisation's tamper-evident activity log with that DID as `actor`.
-- **Proof.** `npm run dids` pages through the activity log from 2026-11-10 06:00 UTC and writes `traction.md` and `traction.csv`: unique participant DIDs, calls per function, and first and last call per DID. The DoraHacks field "List all the DIDs involved" gets filled from this output.
+- **Proof.** `npm run dids` pages through the activity log from 2026-11-10 06:00 UTC and writes `results/traction.md` and `results/traction.csv`: unique participant DIDs, calls per function, and first and last call per DID. The DoraHacks field "List all the DIDs involved" gets filled from this output.
 - **Why people come back.** A room only opens at ten people, so anyone who wants their answer has a reason to share the link. The result also refreshes as the room grows (see below), so returning later shows a newer picture.
 
 Seed rooms (`app/rooms.json`): high-school math tutoring per hour (KRW), internship pay per month (만원), Seoul studio rent per month (만원), freelance developer day rate (USD).
@@ -106,7 +106,7 @@ export T3N_API_KEY=...            # from https://www.terminal3.io/claim-page
 npm run setup                     # creates the organisation (prints ORG_DID), registers the contract, maps, rooms
 export ORG_DID=did:t3n:...
 npm run live                      # web app; each visitor gets an agent DID
-npm run dids                      # traction.md / traction.csv from the activity log
+npm run dids                      # results/traction.md + traction.csv from the activity log
 ```
 
 ## Layout

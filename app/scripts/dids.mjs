@@ -1,9 +1,13 @@
 // Traction report from the organisation's tamper-evident activity log: unique
 // participant DIDs and calls per function on the room contract, from the grant
 // start (2026-11-10 06:00 UTC). Writes traction.md + traction.csv for the
-// DoraHacks "DIDs involved" field and the "user dashboard / analytics" proof.
+// DoraHacks "DIDs involved" field and the "user dashboard / analytics" proof, into results/.
 // Run: T3N_API_KEY=… ORG_DID=… npm run dids
 import { writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const RESULTS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "results");
 import { ownerSession } from "../lib/t3.mjs";
 
 const FROM = Date.UTC(2026, 10, 10, 6, 0, 0);
@@ -46,6 +50,6 @@ const md = [
   ``,
   `Per-DID rows: traction.csv`,
 ];
-await writeFile("traction.csv", csv.join("\n") + "\n");
-await writeFile("traction.md", md.join("\n") + "\n");
+await writeFile(path.join(RESULTS, "traction.csv"), csv.join("\n") + "\n");
+await writeFile(path.join(RESULTS, "traction.md"), md.join("\n") + "\n");
 console.log(md.join("\n"));
