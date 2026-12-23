@@ -3,12 +3,31 @@ const fmt = (n) => Number(n).toLocaleString("en-US");
 let ROOMS = [];
 let current = null;
 
-async function api(path, payload) {
-  const r = await fetch(path, payload ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) } : {});
+// On GitHub Pages the page has a fixed address but the API sits behind a relay whose address changes,
+// so look the current one up, and look again when it stops answering. Elsewhere the API is same-origin.
+const hosted = location.hostname.endsWith(".github.io");
+let base = "";
+async function findApi() {
+  const r = await fetch("https://api.github.com/repos/realcdh/median-room/contents/url.txt?ref=live", { headers: { accept: "application/vnd.github.raw" }, cache: "no-store" });
+  if (!r.ok) throw new Error("The trial server can't be found right now. Try again in a minute.");
+  base = (await r.text()).trim();
+}
+
+async function api(path, payload, retried) {
+  if (hosted && !base) await findApi();
+  let r;
+  try {
+    r = await request(base + path, payload);
+  } catch {
+    if (!hosted || retried) throw new Error("The trial is offline right now. 지금은 서버가 꺼져 있습니다.");
+    base = "";
+    return api(path, payload, true);
+  }
   const j = await r.json();
   if (!r.ok || j.error) throw new Error(j.error || r.statusText);
   return j;
 }
+const request = (url, payload) => fetch(url, payload ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) } : {});
 
 // One identity per browser. In live mode the key is an agent API key that only this browser keeps.
 // It is created at the first submit, so looking at a room costs nothing and mints no DID.
@@ -35,7 +54,7 @@ function showRooms() {
     (r) => `<button class="card" data-id="${r.room_id}"><span class="t">${r.title}</span><span class="u">${r.unit} · opens at ${r.k} people</span></button>`,
   ).join("");
   for (const b of document.querySelectorAll(".card")) b.onclick = () => openRoom(b.dataset.id);
-  history.replaceState(null, "", "/");
+  history.replaceState(null, "", location.pathname);
 }
 
 async function openRoom(id) {
@@ -51,7 +70,7 @@ async function openRoom(id) {
   $("result").classList.add("hidden");
   $("share-link").textContent = `${data.share || location.origin}/?room=${id}`;
   $("share").classList.remove("hidden");
-  history.replaceState(null, "", `/?room=${id}`);
+  history.replaceState(null, "", `${location.pathname}?room=${id}`);
   await refresh().catch((e) => {
     $("result").innerHTML = `<div class="err">${e.message}</div>`;
     $("result").classList.remove("hidden");
@@ -99,7 +118,11 @@ $("entry").onsubmit = async (ev) => {
 };
 $("back").onclick = showRooms;
 
-const data = await api("/api/rooms");
+const data = await api("/api/rooms").catch((e) => {
+  $("mode").textContent = e.message;
+  throw e;
+});
+if (data.share) $("trial").classList.remove("hidden");
 ROOMS = data.rooms;
 $("mode").textContent = data.mode === "t3" ? "Live · Terminal 3 testnet" : "Local demo · values in a plain file";
 $("mode").className = `mode ${data.mode}`;

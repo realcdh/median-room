@@ -76,7 +76,15 @@ function send(res, code, obj) {
 const STATIC = { "/": "index.html", "/app.js": "app.js", "/style.css": "style.css" };
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css" };
 
+// SHARE_URL: a static copy of public/ on another origin that may call this API.
+const PAGE_ORIGIN = process.env.SHARE_URL && new URL(process.env.SHARE_URL).origin;
+
 const server = http.createServer(async (req, res) => {
+  if (PAGE_ORIGIN) {
+    res.setHeader("access-control-allow-origin", PAGE_ORIGIN);
+    res.setHeader("access-control-allow-headers", "content-type");
+    if (req.method === "OPTIONS") return res.writeHead(204).end();
+  }
   const url = new URL(req.url, "http://x");
   try {
     if (req.method === "GET" && STATIC[url.pathname]) {
