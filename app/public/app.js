@@ -49,7 +49,7 @@ async function openRoom(id) {
   $("value").max = current.max;
   $("room-meta").textContent = `Results open at ${current.k} people. Shown in buckets, never as anyone's exact number.`;
   $("result").classList.add("hidden");
-  $("share-link").textContent = `${location.origin}/?room=${id}`;
+  $("share-link").textContent = `${data.share || location.origin}/?room=${id}`;
   $("share").classList.remove("hidden");
   history.replaceState(null, "", `/?room=${id}`);
   await refresh().catch((e) => {

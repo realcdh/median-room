@@ -86,7 +86,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "GET" && url.pathname === "/api/rooms") {
       const rooms = ROOMS.map(({ room_id, title, unit, min, max, k }) => ({ room_id, title, unit, min, max, k }));
-      return send(res, 200, { mode: MODE, rooms });
+      return send(res, 200, { mode: MODE, share: process.env.SHARE_URL, rooms });
     }
     if (req.method === "POST" && url.pathname === "/api/join") {
       // Behind a proxy every visitor shares the proxy's address. CLIENT_IP_HEADER names the one header
