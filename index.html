@@ -1,0 +1,7 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Median Room</title>
+<style>body{font:17px/1.6 system-ui,sans-serif;max-width:34rem;margin:12vh auto;padding:0 1.2rem;color:#1c1c1a;background:#faf8f1}a.b{display:inline-block;background:#1f5c46;color:#fff;padding:.8rem 1.4rem;border-radius:.5rem;text-decoration:none;font-weight:700}small{color:#5c5a52}</style>
+<h1>Median Room</h1>
+<p>과외 시급, 인턴 월급, 월세. 숫자 하나를 넣으면 10명부터 중앙값과 내 위치가 보입니다.<br>Enter one number. From ten people on, you see the median and where you sit.</p>
+<p><a class="b" id="go">들어가기 · Open</a></p>
+<p><small>시험 운영입니다. 만든 사람의 노트북에서 돌아가서 꺼져 있을 때는 열리지 않습니다. 이름은 묻지 않습니다. 숫자는 중계 서비스(localhost.run)와 이 서버를 거쳐 보안 영역에 저장되니, 알려지면 곤란한 값은 넣지 마세요.<br>Trial run from the maker's laptop, so it is offline when the laptop is. No names asked. Your number passes through a relay (localhost.run) and this server on its way to the enclave, so leave out anything that would hurt you if it got out. <a href="https://github.com/realcdh/median-room">Code</a></small></p>
+<script>fetch("url.txt?"+Date.now()).then(r=>r.text()).then(u=>{go.href=u.trim()+"/"+location.search})</script></html>
