@@ -1,5 +1,3 @@
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
-     Running tests/logic.rs (target/debug/build/median-room/01ce25e54bbeee00/out/logic-01ce25e54bbeee00)
 
 running 11 tests
 test gate_lets_only_self_calls_in ... ok

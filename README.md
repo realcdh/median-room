@@ -6,6 +6,8 @@ The room is a Rust contract running inside a Terminal 3 (T3N) hardware enclave. 
 
 > Status, 2026-12-24: contract 0.2.0 is registered on T3N testnet (contract id 1399) and the four rooms are open. `npm run smoke:live` passes against it. The only agents that have called it so far are the maintainer's own test agents, listed in `results/test_dids.json` and left out of the traction count.
 
+**Try it:** https://realcdh.github.io/median-room/ (trial, online while the maker's laptop is)
+
 ## Why this needs an enclave and not a spreadsheet
 
 Pay and rent are where people guess the most and ask the least. In one large firm, employees misjudged their peers' pay by 11.5 % on average, and many said they would give up days of salary to know the real figure (Cullen & Perez-Truglia, NBER w24841). The usual fixes all have someone holding the raw column. A Google Form has the form owner. Glassdoor's give-to-get has Glassdoor's servers.
@@ -84,11 +86,12 @@ What we took from this:
 
 ## Limits
 
-- **Planted entries.** Getting a DID costs nothing, so someone can plant fakes. The server allows 5 joins per client address per hour, which an attacker can wait out or route around. With 9 fakes a `k` = 10 room leaks the target's bucket (the last row of the planted-room table); buckets are the only floor.
+- **Planted entries.** Getting a DID costs nothing, so someone can plant fakes. The server allows 5 joins per client address per hour by default, which an attacker can wait out or route around. With 9 fakes a `k` = 10 room leaks the target's bucket (the last row of the planted-room table); buckets are the only floor.
 - **The owner account.** T3's docs say a contract-only map is not tamper-proof against its owner: the owner key could read an entry by key or point the map at a new contract version. That key also sits on the web server, because it mints participant agents, so a server breach would expose it. What we commit to: the registered build is the one in `results/wasm_build.txt` (sha256 above) for version 0.2.0; 0.1.0 was replaced before any participant joined.
 - **Credits.** One call costs more than 100 credits: an agent funded with 300 ran out after two. We fund 500, which covered every call in the live check. The free claim is 20,000 credits, so the balance left after setup and tests is enough for about 20 participants until Terminal 3 adds more. A participant who runs out gets an error.
 - **Self-reported numbers.** Nothing checks that a typed number is true. A Median Room result reflects what people chose to enter.
 - **The number passes through our server.** The testnet node does not accept requests from a browser on another origin, so the browser cannot call it directly. The value goes through server memory on its way to the enclave. It is not logged or stored, and you have to take our word for that or run the server yourself.
+- **The public trial runs on a laptop.** https://realcdh.github.io/median-room/ links to a copy on the maker's machine behind a localhost.run tunnel. It is offline when the laptop is, the tunnel ends TLS at the relay, so the relay could read a number or a participant key in transit, and it gives us no client address, so that copy caps joins at 20 per hour for everyone together. A real deployment needs its own host.
 - **DID counting.** Participant DIDs are agents created by our organisation. Whether the grant counts those under "your set of unique DIDs" is a question for the Terminal 3 team and is not settled here.
 - **Local mode is not private.** `room_local` runs the contract's logic against a plain JSON file so the app can be developed and filmed without a key. It is labelled on every page it serves.
 
@@ -113,7 +116,7 @@ npm run setup                     # creates the organisation (prints ORG_DID), r
 export ORG_DID=did:t3n:...
 npm run smoke:live                # one test agent, about 500 credits
 npm run live                      # web app; a visitor gets an agent DID at their first submit
-                                  # behind a PaaS proxy: TRUST_PROXY=1 so the join limit sees client addresses
+                                  # behind a PaaS proxy: CLIENT_IP_HEADER=cf-connecting-ip (or your proxy's) so the join limit sees client addresses
 npm run dids                      # results/traction.md + traction.csv from the activity log
 ```
 

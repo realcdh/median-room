@@ -89,9 +89,9 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { mode: MODE, rooms });
     }
     if (req.method === "POST" && url.pathname === "/api/join") {
-      // Behind a PaaS proxy every visitor shares the proxy's address; TRUST_PROXY=1 reads the
-      // client address the platform sets (first X-Forwarded-For hop / Fly-Client-IP) instead.
-      const fwd = process.env.TRUST_PROXY ? (req.headers["fly-client-ip"] || String(req.headers["x-forwarded-for"] || "").split(",")[0].trim()) : "";
+      // Behind a proxy every visitor shares the proxy's address. CLIENT_IP_HEADER names the one header
+      // that proxy overwrites itself (Cloudflare: cf-connecting-ip), so a visitor cannot forge it.
+      const fwd = process.env.CLIENT_IP_HEADER && req.headers[process.env.CLIENT_IP_HEADER];
       if (!allowJoin(fwd || req.socket.remoteAddress)) return send(res, 429, { error: "too many joins from this address" });
       if (MODE === "local") return send(res, 200, { did: `did:local:${randomBytes(10).toString("hex")}`, key: null });
       const p = await t3.mintParticipant();
@@ -112,4 +112,4 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => console.log(`Median Room (${MODE}) on http://localhost:${PORT}`));
+server.listen(PORT, process.env.HOST, () => console.log(`Median Room (${MODE}) on http://localhost:${PORT}`));
