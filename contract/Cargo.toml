@@ -1,6 +1,6 @@
 [package]
 name = "median-room"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "MIT"
 description = "T3N tenant contract: a room where everyone enters one private number and only bucketed quartiles ever leave the enclave"

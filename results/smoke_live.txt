@@ -1,0 +1,6 @@
+contract z:fd877805478cd81e0c58a973ca68204ca1e0c279:room 0.2.0
+PASS  participant agent enters a number as itself, no delegation 
+PASS  stats {"bucket":5000,"you":"at or above the upper quartile","fresh":true,"median":[26000,31000],"n":11,"next_refresh_at":12,"q1":[26000,31000],"q3":[31000,36000],"room_id":"smoke-test","status":"open","title":"Maintainer smoke test","unit":"KRW"}
+PASS  out-of-range number is refused 
+PASS  a participant cannot open a room 
+PASS  after leave the entry is gone 

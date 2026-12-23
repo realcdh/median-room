@@ -22,25 +22,8 @@ async function me() {
   return id;
 }
 
-let DIRECT = null; // live mode: { baseUrl, contract_id, contract_version, pii_did }
-let client = null;
-let relayed = false;
-
 async function call(op, room_id, value) {
   const id = await me();
-  const input = op === "submit" ? { room_id, value: Number(value) } : { room_id };
-  if (DIRECT && id.key && !relayed) {
-    try {
-      client = client || (await import("/vendor/t3n-client.js"));
-      // Browser → T3 node with this browser's own agent key; our server never sees the value.
-      return await client.invoke({ baseUrl: DIRECT.baseUrl, apiKey: id.key, request: { ...DIRECT, function_name: op, input, baseUrl: undefined } });
-    } catch (e) {
-      // Only a transport failure (network/CORS: InvokeError without an HTTP status) falls back.
-      if (!(e instanceof TypeError || (e.name === "InvokeError" && e.status === undefined))) throw e;
-      relayed = true; // network/CORS: fall back to the server relay and say so
-      $("mode").textContent += " · relayed";
-    }
-  }
   return api("/api/call", { op, room_id, value, did: id.did, key: id.key });
 }
 
@@ -118,7 +101,6 @@ $("back").onclick = showRooms;
 
 const data = await api("/api/rooms");
 ROOMS = data.rooms;
-DIRECT = data.direct;
 $("mode").textContent = data.mode === "t3" ? "Live · Terminal 3 testnet" : "Local demo · values in a plain file";
 $("mode").className = `mode ${data.mode}`;
 const want = new URLSearchParams(location.search).get("room");

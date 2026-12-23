@@ -3,7 +3,7 @@
 // start (2026-11-10 06:00 UTC). Writes traction.md + traction.csv for the
 // DoraHacks "DIDs involved" field and the "user dashboard / analytics" proof, into results/.
 // Run: T3N_API_KEY=… ORG_DID=… npm run dids
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -23,10 +23,12 @@ for (;;) {
   before_seq = page.next_seq;
 }
 
+// The maintainer's own test agents (scripts/smoke-live.mjs) are not users.
+const tests = new Set(JSON.parse(await readFile(path.join(RESULTS, "test_dids.json"), "utf8")));
 const byDid = new Map();
 const byFn = new Map();
 for (const e of rows) {
-  if (e.contract !== contractName || e.actor === tenantDid) continue; // other contracts, owner setup calls
+  if (e.contract !== contractName || e.actor === tenantDid || tests.has(e.actor)) continue; // other contracts, owner setup, test agents
   const d = byDid.get(e.actor) || { calls: 0, ok: 0, first: e.timestamp_ms, last: e.timestamp_ms };
   d.calls += 1;
   if (e.outcome === "success") d.ok += 1;
@@ -48,6 +50,7 @@ const md = [
   `|---|---|`,
   `| unique participant DIDs with a call | ${byDid.size} |`,
   `| of those, DIDs that entered a number | ${[...byDid.values()].filter((d) => d.entered).length} |`,
+  `| maintainer test agents left out | ${tests.size} |`,
   `| contract calls | ${[...byDid.values()].reduce((a, d) => a + d.calls, 0)} |`,
   ...[...byFn].map(([f, n]) => `| calls: ${f} | ${n} |`),
   ``,

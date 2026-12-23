@@ -84,16 +84,9 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { "content-type": TYPES[path.extname(f)] });
       return res.end(await readFile(path.join(here, "public", f)));
     }
-    if (req.method === "GET" && url.pathname === "/vendor/t3n-client.js" && MODE === "t3") {
-      // Zero-dependency ESM build of @terminal3/t3n-client: lets the browser call the node itself.
-      const f = path.join(here, "node_modules", "@terminal3", "t3n-client", "dist", "index.esm.js");
-      res.writeHead(200, { "content-type": "text/javascript" });
-      return res.end(await readFile(f));
-    }
     if (req.method === "GET" && url.pathname === "/api/rooms") {
       const rooms = ROOMS.map(({ room_id, title, unit, min, max, k }) => ({ room_id, title, unit, min, max, k }));
-      const direct = MODE === "t3" ? await t3.directTarget() : null;
-      return send(res, 200, { mode: MODE, rooms, direct });
+      return send(res, 200, { mode: MODE, rooms });
     }
     if (req.method === "POST" && url.pathname === "/api/join") {
       // Behind a PaaS proxy every visitor shares the proxy's address; TRUST_PROXY=1 reads the
@@ -108,8 +101,8 @@ const server = http.createServer(async (req, res) => {
       const { op, room_id, value, did, key } = await body(req);
       if (!OPS.has(op)) return send(res, 400, { error: "unknown op" });
       const input = op === "submit" ? { room_id, value: Number(value) } : { room_id };
-      // Fallback path only (the browser calls the node directly when it can): the value
-      // passes through this process in memory and is never logged or stored.
+      // The testnet node answers no cross-origin browser requests, so the value passes
+      // through this process in memory on its way to the enclave. It is never logged or stored.
       const out = MODE === "local" ? await localCall(op, did, input) : await t3.participantCall(key, op, input);
       return send(res, 200, out);
     }

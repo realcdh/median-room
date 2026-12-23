@@ -243,13 +243,14 @@ pub fn bucket_span(floor: i64, cfg: &RoomConfig) -> (i64, i64) {
     (floor, (floor + cfg.bucket).min(cfg.max + 1))
 }
 
-/// Who may call what. Participants reach the room only through the delegated
-/// path the server sets up (their own agent acting on behalf of the room owner,
-/// `pii_did` = owner); a participant agent's self call is refused. Opening a
-/// room is the owner's own, undelegated call.
+/// Who may call what. Every call is a self call: the principal that signed it is
+/// the one it acts for. A participant agent reaches `submit`, `stats` and `leave`
+/// this way (no delegation, so nobody else's authority is involved and T3's limit
+/// of ten delegatees per member does not cap the room). Only the owner's own call
+/// opens a room, the owner cannot sit in one, and a call on someone's behalf is refused.
 pub fn gate(owner_only: bool, calling: Option<&[u8]>, authenticated: Option<&[u8]>, tenant: &[u8]) -> Result<(), RoomError> {
-    let for_owner = calling == Some(tenant);
-    let delegated = matches!((calling, authenticated), (Some(c), Some(a)) if c != a);
-    let ok = if owner_only { for_owner && !delegated } else { for_owner && delegated };
-    if ok { Ok(()) } else { Err(RoomError::NotAllowed) }
+    match (calling, authenticated) {
+        (Some(c), Some(a)) if c == a && (c == tenant) == owner_only => Ok(()),
+        _ => Err(RoomError::NotAllowed),
+    }
 }

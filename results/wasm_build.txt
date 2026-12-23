@@ -1,7 +1,7 @@
 cargo build --release --lib --target wasm32-wasip2  (rustc 1.100.1 (20ddd0171 2026-11-25))
 file: median_room.wasm
-bytes: 203164
-sha256: 1a99617b324a2c8c90bd62d86ae821503b966afc12f78aa100c0eaa62f80529a
+bytes: 203129
+sha256: 90ca699b07600f9d063cfaa2c7c3c1b2efaf22922acd337d4673e92477f6f0ab
 
 component imports (strings in the binary):
 host:interfaces/kv-store@2.4.0
