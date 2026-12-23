@@ -5,7 +5,7 @@
 const base = process.env.BASE || "http://localhost:8787";
 const post = async (p, b) => (await fetch(base + p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) })).json();
 
-const room = `tutor-math-hs`;
+const room = `tutor-math`;
 const values = [23000, 27000, 31000, 36000, 41000, 26000, 29000, 33000, 38000, 46000, 52000, 24000, 61000];
 const seen = [];
 let pass = 0;

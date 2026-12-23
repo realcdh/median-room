@@ -48,6 +48,25 @@ if (MODE === "local") {
   }
 }
 
+// Every contract call costs the participant about 100 of their 500 credits, and a room's answer can only
+// change when someone submits or leaves. Until then repeat the last answer from memory: the waiting count
+// is the same for everyone, an opened result belongs to the key that asked for it.
+const answers = new Map(); // room_id -> Map(key or "waiting" -> stats answer)
+async function t3Call(op, key, input) {
+  const room = answers.get(input.room_id);
+  if (op === "stats") {
+    const hit = room?.get("waiting") || room?.get(key);
+    if (hit) return hit;
+  }
+  const out = await t3.participantCall(key, op, input);
+  if (op !== "stats") answers.delete(input.room_id);
+  else if (out.status === "waiting" || out.status === "open") {
+    if (!answers.has(input.room_id)) answers.set(input.room_id, new Map());
+    answers.get(input.room_id).set(out.status === "waiting" ? "waiting" : key, out);
+  }
+  return out;
+}
+
 // Join rate limit per address — makes planting sybil entries slower, not impossible (README "Limits").
 const joins = new Map();
 function allowJoin(ip) {
@@ -111,7 +130,7 @@ const server = http.createServer(async (req, res) => {
       const input = op === "submit" ? { room_id, value: Number(value) } : { room_id };
       // The testnet node answers no cross-origin browser requests, so the value passes
       // through this process in memory on its way to the enclave. It is never logged or stored.
-      const out = MODE === "local" ? await localCall(op, did, input) : await t3.participantCall(key, op, input);
+      const out = MODE === "local" ? await localCall(op, did, input) : await t3Call(op, key, input);
       return send(res, 200, out);
     }
     send(res, 404, { error: "not found" });

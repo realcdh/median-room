@@ -106,6 +106,8 @@ $("entry").onsubmit = async (ev) => {
   ev.preventDefault();
   $("go").disabled = true;
   try {
+    $("result").innerHTML = `<div class="wait">Entering your number… this can take 30 seconds. 넣는 중입니다.</div>`;
+    $("result").classList.remove("hidden");
     await call("submit", current.room_id, $("value").value);
     $("value").value = "";
     await refresh();
@@ -126,5 +128,6 @@ if (data.share) $("trial").classList.remove("hidden");
 ROOMS = data.rooms;
 $("mode").textContent = data.mode === "t3" ? "Live · Terminal 3 testnet" : "Local demo · values in a plain file";
 $("mode").className = `mode ${data.mode}`;
-const want = new URLSearchParams(location.search).get("room");
+// tutor-math-hs was retired on 2026-12-24: it held one of our own test entries.
+const want = new URLSearchParams(location.search).get("room")?.replace("tutor-math-hs", "tutor-math");
 want ? openRoom(want) : showRooms();
